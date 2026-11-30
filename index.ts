@@ -11,8 +11,9 @@ import {
 	Partials,
 } from "discord.js";
 
+export const DISCORD_MODULE_NAME = "discord" as const;
+
 export class Module {
-	readonly initializeBefore = ["discord"];
 	readonly name = "discord-reaction-autorole" as const;
 	readonly data: Data;
 	readonly log: Core.ModuleLogFunctions;
@@ -24,26 +25,33 @@ export class Module {
 		return this.discord.slashCommands.isCommandInGuildAllowed(SlashCommandGet().name, guild.id);
 	}
 
-	async initialize() {
+	constructor() {
 		//throw new Error("nope.");
 
-		const discord = Core.default.modules.getInstance<DiscordModule>("discord");
-		if (discord == null) return;
+		Core.default.modules.setReadonlyFields(this, {core: Core.default});
+		this.core.modules.instances.delete(this);
+		this.core.modules.onInitialize<DiscordModule>(this, DISCORD_MODULE_NAME, "before", module => this.beforeDiscordInitialize(module));
+	}
 
-		Core.default.modules.setReadonlyFields(this, {
+	protected beforeDiscordInitialize(discord: DiscordModule) {
+		this.core.modules.setReadonlyFields(this, {
 			data: new Data(this),
-			core: Core.default,
-			log: Core.default.log.makeFunctions(this.name),
+			log: this.core.log.makeFunctions(this.name),
+			core: this.core,
 			discord,
 			guilds: new GuildStateManager(),
 		});
 		this.data.initialize();
 
 		this.discord
-			.addPermissions(PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.ManageRoles, PermissionFlagsBits.ViewChannel)
-			.addIntents(GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.GuildMessageReactions)
-			.addPartials(Partials.Channel, Partials.Message, Partials.Reaction)
-			.once("afterClientCreation", () => this.afterDiscordClientCreation());
+			.on("clientCreation", d => d
+				.addPermissions(PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.ManageRoles, PermissionFlagsBits.ViewChannel)
+				.addIntents(GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.GuildMessageReactions)
+				.addPartials(Partials.Channel, Partials.Message, Partials.Reaction)
+			)
+			.on("afterClientCreation", () => this.afterDiscordClientCreation());
+
+		this.core.modules.instances.add(this);
 	}
 
 	protected afterDiscordClientCreation() {
