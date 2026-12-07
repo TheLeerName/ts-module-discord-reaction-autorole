@@ -27,8 +27,6 @@ export class Module {
 	}
 
 	constructor() {
-		//throw new Error("nope.");
-
 		Core.default.modules.setReadonlyFields(this, {core: Core.default});
 		this.core.modules.onInitialize<DiscordModule>(this, DISCORD_MODULE_NAME, "before", module => this.beforeDiscordInitialize(module));
 	}
