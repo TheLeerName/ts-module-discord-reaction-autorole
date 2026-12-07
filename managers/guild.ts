@@ -178,7 +178,7 @@ export class GuildStateManager extends Map<string, GuildState> {
 
 		if (reaction.message.id !== state.messageID) return;
 
-		const member = await Module.discord.fetchGuildMemberWithNotFoundHandling(reaction.message.guild, user.id);
+		const member = await Module.discord.fetchGuildMember(reaction.message.guild, user.id);
 		if (member == null) return;
 
 		await member.roles.add(state.roleID!);
@@ -196,7 +196,7 @@ export class GuildStateManager extends Map<string, GuildState> {
 
 		if (reaction.message.id !== state.messageID) return;
 
-		const member = await Module.discord.fetchGuildMemberWithNotFoundHandling(reaction.message.guild, user.id);
+		const member = await Module.discord.fetchGuildMember(reaction.message.guild, user.id);
 		if (member == null) return;
 
 		await member.roles.remove(state.roleID!);

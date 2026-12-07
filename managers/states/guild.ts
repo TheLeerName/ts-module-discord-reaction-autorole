@@ -46,7 +46,7 @@ export class GuildState {
 	/** **NOTE:** this method may set {@link Module.data.needsSave} to `true` */
 	async setChannelFromFetch() {
 		if (this.channelID != null) {
-			this.channel = (await Module.discord.fetchChannelWithNotFoundHandling(this.guild!, this.channelID) ?? undefined) as typeof this.channel;
+			this.channel = (await Module.discord.fetchGuildChannel(this.guild!, this.channelID) ?? undefined) as typeof this.channel;
 			if (this.channel == null)
 				this.unsetChannel();
 		}
@@ -83,7 +83,7 @@ export class GuildState {
 	/** **NOTE:** this method may set {@link Module.data.needsSave} to `true` */
 	async setMessageFromFetch() {
 		if (this.channel != null && this.messageID != null) {
-			const message = await Module.discord.fetchMessageWithNotFoundHandling(this.channel, this.messageID) ?? undefined;
+			const message = await Module.discord.fetchMessage(this.channel, this.messageID) ?? undefined;
 			if (message == null)
 				this.unsetMessage();
 		}
