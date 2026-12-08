@@ -41,15 +41,15 @@ export default () => Module.discord.slashCommands.make("reaction-autorole-get", 
 			user: `${interaction.user.username} (${interaction.user.id})`
 		}});
 	}
-	catch(error) {
+	catch(causedBy) {
 		await interaction.editReply({embeds: [new EmbedBuilder()
 			.setTitle(`:x: Ошибка!`)
-			.setDescription(`\`\`\`\n${error instanceof Error ? error.message : error}\n\`\`\``)
+			.setDescription(`\`\`\`\n${Module.core.errorToString(causedBy)}\n\`\`\``)
 			.setColor("#dd2e44")
 			.setFooter({text: `Время обработки: ${Module.core.humanizeDuration(Date.now() - start)}`})
 		]});
 
-		Module.log.error(`Command ${c.name} failed`, {error, args});
+		Module.log.error(`Command ${c.name} failed`, {causedBy, args});
 	}
 });
 return c});
